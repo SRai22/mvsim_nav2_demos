@@ -1,0 +1,11 @@
+# Operator side: mirror image of robot_portal.yaml.
+ros_portal:
+  version: "0.0.1"
+  topics:
+    - { topic: "/odom",       direction: "in" }
+    - { topic: "/tf",         direction: "in" }
+    - { topic: "/tf_static",  direction: "in", latched: true }
+    - { topic: "/laser1",     direction: "in" }
+    - { topic: "/plan",       direction: "in" }
+    - { topic: "/cmd_vel",    direction: "out" }
+    - { topic: "/goal_pose",  direction: "out" }

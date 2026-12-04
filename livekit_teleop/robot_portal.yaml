@@ -1,0 +1,17 @@
+# Robot side (the machine running MVsim + Nav2): publishes telemetry to the
+# operator, accepts velocity commands and navigation goals back.
+# Topic names match turtlebot_simulation_launch.py.
+ros_portal:
+  version: "0.0.1"
+  topics:
+    - { topic: "/odom",       direction: "out", max_rate_hz: 20 }
+    - { topic: "/tf",         direction: "out" }
+    - { topic: "/tf_static",  direction: "out", latched: true }
+    - { topic: "/laser1",     direction: "out", max_rate_hz: 10 }
+    - { topic: "/plan",       direction: "out" }
+    - { topic: "/cmd_vel",    direction: "in" }
+    - { topic: "/goal_pose",  direction: "in" }
+    # /map is latched and larger than the 15 KiB limit for latched topics:
+    # it is deliberately not forwarded.
+    # Camera (if the world defines one): add
+    #   - { topic: "/cam1/image_raw", direction: "out", max_rate_hz: 10 }

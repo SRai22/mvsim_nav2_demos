@@ -35,6 +35,10 @@ Usage:
 
 This package is based on [nav2_bringup](https://github.com/ros-planning/navigation2/tree/main/nav2_bringup), so we inherit their Apache-2 License here.
 
+### Remote teleop with LiveKit ROS Portal
+
+Drive and send goals from another machine over [LiveKit ROS Portal](https://github.com/livekit/ros-portal): see [livekit_teleop/README.md](livekit_teleop/README.md).
+
 ### Multi-agent demo
 
 > ROS2 Humble only ([Issue](https://github.com/ros2/rviz/issues/463) is occurred in Iron and Jazzy.)
