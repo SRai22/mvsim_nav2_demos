@@ -14,8 +14,9 @@ operator (ROS_DOMAIN_ID=7)                              robot (ROS_DOMAIN_ID=0)
 
 | Part | Status |
 |---|---|
-| Portal transport: `/cmd_vel`, `/goal_pose` in; `/odom`, `/tf`, `/tf_static`, `/laser1`, camera video out | Verified on ROS 2 Jazzy, one host, two ROS domains, with MVsim and a separate planner stack (the MRPT navigation stack). Remote goal reached within 0.1 m. |
-| Nav2 goals through the portal | **Not yet tested here.** Nav2 listens on the same `/goal_pose`, so it should work unchanged. |
+| Portal transport: `/cmd_vel`, `/goal_pose` in; `/odom`, `/tf`, `/tf_static`, `/laser1`, camera video out | Verified on ROS 2 Jazzy, one host, two ROS domains. |
+| Nav2 goals through the portal (`turtlebot_simulation_launch.py`) | Verified on Jazzy with the changes under [Jazzy notes](#jazzy-notes): a `/goal_pose` sent from the operator domain made Nav2 navigate and log `Goal succeeded`. |
+| Direct `/cmd_vel` teleop with Nav2 running, and the camera video | Teleop verified with MVsim and a separate planner stack, **not** with Nav2 running. Camera video verified in the same setup, not in the Nav2 world. |
 | `/map` | Not forwarded: latched topics are capped at 15 KiB. The operator needs its own copy of the map (see `maps/`). |
 
 ## Requirements
@@ -47,6 +48,25 @@ operator (ROS_DOMAIN_ID=7)                              robot (ROS_DOMAIN_ID=0)
    ros2 topic pub --once /goal_pose geometry_msgs/msg/PoseStamped \
      '{header: {frame_id: map}, pose: {position: {x: 1.0, y: 0.0}, orientation: {w: 1.0}}}'
    ```
+
+## Jazzy notes
+
+`turtlebot_nav2_params.yaml` targets Humble. To run the Nav2 demo on Jazzy, use a copy of it
+with these changes and pass it with `params_file:=...`:
+
+- Plugin names use `::`, not `/`: `nav2_navfn_planner::NavfnPlanner`,
+  `nav2_behaviors::Spin`, `::BackUp`, `::Wait`, `::AssistedTeleop`, `::DriveOnHeading`
+  (no `<>`).
+- Remove the `bt_navigator` `plugin_lib_names` list. Jazzy preloads those plugins, and the
+  list fails with `ID [ComputePathToPose] already registered`.
+- Launch with `use_sim_time:=True`. If MVsim cannot keep up with real time on your machine
+  (it logs `Simulation slower than real time`), a wall-clock Nav2 rejects the stale
+  `map -> odom` transform. Closing rviz reduces the load.
+
+```bash
+ROS_DOMAIN_ID=0 ros2 launch mvsim_nav2_demos turtlebot_simulation_launch.py \
+  params_file:=/path/to/turtlebot_nav2_params_jazzy.yaml use_sim_time:=True
+```
 
 ## Notes and gotchas
 
