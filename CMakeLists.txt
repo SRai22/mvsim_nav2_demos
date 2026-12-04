@@ -18,7 +18,8 @@ install(DIRECTORY maps DESTINATION share/${PROJECT_NAME})
 install(DIRECTORY models DESTINATION share/${PROJECT_NAME})
 install(DIRECTORY params DESTINATION share/${PROJECT_NAME})
 install(DIRECTORY rviz DESTINATION share/${PROJECT_NAME})
-install(DIRECTORY livekit_teleop DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY livekit_teleop DESTINATION share/${PROJECT_NAME}
+        USE_SOURCE_PERMISSIONS)
 
 
 if(BUILD_TESTING)

@@ -25,7 +25,11 @@ operator (ROS_DOMAIN_ID=7)                              robot (ROS_DOMAIN_ID=0)
 - This package, MVsim and Nav2 as described in the main README.
 - Docker (for the dev LiveKit server and `livekit/ros-portal:<distro>` image).
 
-## Run
+## Run (single host, two ROS domains)
+
+This launcher is a dev setup that runs the LiveKit server and **both** portals on one machine
+(server URL `ws://127.0.0.1:7880`), with the robot on ROS domain 0 and the operator on domain 7.
+It does not by itself connect a second machine; see [Two machines](#two-machines).
 
 1. Start the dev LiveKit server and both portals:
 
@@ -48,6 +52,14 @@ operator (ROS_DOMAIN_ID=7)                              robot (ROS_DOMAIN_ID=0)
    ros2 topic pub --once /goal_pose geometry_msgs/msg/PoseStamped \
      '{header: {frame_id: map}, pose: {position: {x: 1.0, y: 0.0}, orientation: {w: 1.0}}}'
    ```
+
+## Two machines
+
+Not covered by `run_livekit.sh` and not tested here. The idea is: run one LiveKit server both
+hosts can reach (LiveKit Cloud or your own), then run `robot_portal.yaml` on the robot host and
+`operator_portal.yaml` on the operator host (e.g. with the `livekit/ros-portal` image or the
+ROS Portal package), each with `LIVEKIT_URL` set to that server and its own `LIVEKIT_TOKEN`
+(distinct identities, same room). See the ROS Portal docs for tokens and token endpoints.
 
 ## Jazzy notes
 
@@ -73,8 +85,13 @@ ROS_DOMAIN_ID=0 ros2 launch mvsim_nav2_demos turtlebot_simulation_launch.py \
 - **`--enable_participant_data_blob` is required** on the LiveKit server (beta feature). Without
   it ROS Portal logs `data blob not enabled` and only video and latched topics work. LiveKit
   Cloud users must ask LiveKit to enable it.
-- **Host `ros2` CLI and Docker:** with the default Fast DDS shared-memory transport, the
-  host cannot receive data published from a container. `fastdds_udp.xml` forces UDP.
+- **Host `ros2` CLI and Docker:** with the default Fast DDS shared-memory transport, host
+  `ros2` CLI tools (`topic echo/hz/pub`, `tf2_echo`, ...) did not exchange data with the portal
+  containers on **either** domain. Export `fastdds_udp.xml` (as in step 3) in every host shell
+  that uses the CLI. In testing, the Nav2 nodes themselves received portal data without it, but
+  if you see nodes that discover topics yet get no data, use the profile for them too.
+  Adding `--ipc=host` to the `docker run` commands did not fix this in my tests, so the launcher
+  does not use it.
 - **`/cmd_vel` conflicts:** Nav2's velocity smoother also publishes `/cmd_vel`. Do not teleop
   while a navigation goal is active.
 - `livekit_dev_token.py` mints tokens for `livekit-server --dev` keys only. In production use a token
